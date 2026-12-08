@@ -1,28 +1,32 @@
 @model List<WmBankingPortal.Models.BankingApplication>
-
-<h1>Applications awaiting review</h1>
-
-@if (Model.Count == 0)
-{
-    <p>There are no submitted applications to review.</p>
+@{
+    ViewData["Title"] = "Review Applications";
 }
 
-@foreach (var application in Model)
-{
-    <div class="border rounded p-3 mb-3">
-        <h2 class="h5">#@application.Id · @application.Product</h2>
+<header class="portal-page-heading">
+    <h1>Applications awaiting review</h1>
+    <p>Open an application to check its KYC documents and record a decision.</p>
+</header>
 
-<p>
-    <a asp-action="Review" asp-route-id="@application.Id">Review KYC</a>
-</p>
-
-        <form asp-action="Decide" asp-route-id="@application.Id" method="post">
-            <button name="decision" value="Approved" class="btn btn-success">
-                Approve
-            </button>
-            <button name="decision" value="Rejected" class="btn btn-outline-danger">
-                Reject
-            </button>
-        </form>
-    </div>
-}
+<section class="portal-panel" aria-label="Application review queue">
+    @if (Model.Count == 0)
+    {
+        <p class="text-secondary mb-0">There are no submitted applications to review.</p>
+    }
+    else
+    {
+        <ul class="portal-list">
+            @foreach (var application in Model)
+            {
+                <li class="portal-list-row">
+                    <div>
+                        <p class="portal-reference">Application #@application.Id</p>
+                        <h2 class="mb-1">@application.Product</h2>
+                        <span class="small text-secondary">Submitted @application.SubmittedAtUtc.ToString("dd MMM yyyy")</span>
+                    </div>
+                    <a asp-action="Review" asp-route-id="@application.Id" class="btn btn-primary">Review application</a>
+                </li>
+            }
+        </ul>
+    }
+</section>

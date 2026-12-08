@@ -78,7 +78,7 @@ if (bytes is null)
     return NotFound();
 }
 
-return File(bytes, "application/octet-stream", "kyc-document.png");
+return File(bytes, "application/octet-stream", $"application-{id}-kyc-document.png");
 }
 
 [HttpPost]
@@ -105,7 +105,7 @@ public async Task<IActionResult> UploadKyc(int id, IFormFile? document)
         !string.Equals(Path.GetExtension(document.FileName), ".png",
             StringComparison.OrdinalIgnoreCase))
     {
-        TempData["UploadMessage"] = "Choose a PNG file up to 5 MB.";
+        TempData["UploadMessage"] = "Select a PNG image no larger than 5 MB.";
         return RedirectToAction(nameof(Details), new { id });
     }
 
@@ -116,13 +116,13 @@ public async Task<IActionResult> UploadKyc(int id, IFormFile? document)
 
     if (!bytes.AsSpan().StartsWith(pngSignature))
     {
-        TempData["UploadMessage"] = "This file does not look like a PNG.";
+        TempData["UploadMessage"] = "The selected file is not a valid PNG image.";
         return RedirectToAction(nameof(Details), new { id });
     }
 
     await storage.SaveAsync(id, Guid.NewGuid(), bytes);
 
-    TempData["UploadMessage"] = "Demo document uploaded.";
+    TempData["UploadMessage"] = "The KYC document was uploaded successfully.";
     return RedirectToAction(nameof(Details), new { id });
 }
 

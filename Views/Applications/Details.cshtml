@@ -1,39 +1,61 @@
 @model WmBankingPortal.Models.BankingApplication
+@{
+    ViewData["Title"] = $"Application #{Model.Id}";
+    var files = ViewData["KycFiles"] as string[] ?? Array.Empty<string>();
+}
 
-<h1>Application #@Model.Id</h1>
-<p>Product: @Model.Product</p>
-<p>Status: @Model.Status</p>
-
-<h2 class="mt-4">Upload a KYC document</h2>
+<a asp-action="Index" class="portal-back">← Back to applications</a>
+<header class="portal-page-heading">
+    <p class="portal-reference">Application #@Model.Id</p>
+    <div class="portal-heading-status">
+        <h1>@Model.Product</h1>
+        <span class="portal-status" data-status="@Model.Status">@Model.Status</span>
+    </div>
+    <p>Submitted @Model.SubmittedAtUtc.ToString("dd MMM yyyy")</p>
+</header>
 
 @if (TempData["UploadMessage"] is string message)
 {
-    <p class="alert alert-info">@message</p>
+    <p class="alert alert-info" role="status">@message</p>
 }
 
-<form asp-action="UploadKyc" asp-route-id="@Model.Id"
-      method="post" enctype="multipart/form-data">
-    <label for="document" class="form-label">Demo PNG file, up to 5 MB</label>
-    <input id="document" name="document" type="file"
-           accept=".png" class="form-control mb-3" required />
-    <button type="submit" class="btn btn-primary">Upload document</button>
-</form>
+<div class="portal-columns">
+    <section class="portal-panel">
+        <h2>Upload a KYC document</h2>
+        <form asp-action="UploadKyc" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+            <label for="document" class="form-label">Choose a file</label>
+            <input id="document" name="document" type="file" accept=".png"
+                   class="form-control" aria-describedby="kyc-help" required />
+            <p id="kyc-help" class="form-text mb-3">Use a sample PNG up to 5 MB.</p>
+            <button type="submit" class="btn btn-primary">Upload document</button>
+        </form>
+    </section>
 
-@if (ViewData["KycFiles"] is string[] files && files.Length > 0)
-{
-    <h2 class="mt-4">Uploaded documents</h2>
-    <ul>
-        @for (var i = 0; i < files.Length; i++)
+    <section class="portal-panel">
+        <h2>Uploaded documents</h2>
+        @if (files.Length == 0)
         {
-            <li>
-                <a asp-action="DownloadKyc"
-                   asp-route-id="@Model.Id"
-                   asp-route-fileName="@files[i]">
-                    Download document @(i + 1)
-                </a>
-            </li>
+            <p class="text-secondary mb-0">Documents for this application will appear here.</p>
         }
-    </ul>
-}
-
-<a asp-action="Index">Back to your applications</a>
+        else
+        {
+            <ul class="portal-list">
+                @for (var i = 0; i < files.Length; i++)
+                {
+                    var documentNumber = (i + 1).ToString("D2");
+                    <li class="portal-list-row">
+                        <div>
+                            <span class="fw-semibold">KYC document @documentNumber</span>
+                            <div class="small text-secondary">PNG image</div>
+                        </div>
+                        <a class="btn btn-sm btn-outline-primary" asp-action="DownloadKyc"
+                           asp-route-id="@Model.Id" asp-route-fileName="@files[i]"
+                           aria-label="Download PNG for KYC document @documentNumber">
+                            Download PNG
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+</div>

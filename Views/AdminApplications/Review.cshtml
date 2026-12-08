@@ -1,28 +1,53 @@
 @model WmBankingPortal.Models.BankingApplication
+@{
+    ViewData["Title"] = $"Review application #{Model.Id}";
+    var files = ViewData["KycFiles"] as string[] ?? Array.Empty<string>();
+}
 
-<h1>Review application #@Model.Id</h1>
-<p>@Model.Product · @Model.Status</p>
+<a asp-action="Index" class="portal-back">← Back to review queue</a>
+<header class="portal-page-heading">
+    <p class="portal-reference">Application #@Model.Id</p>
+    <div class="portal-heading-status">
+        <h1>@Model.Product</h1>
+        <span class="portal-status" data-status="@Model.Status">@Model.Status</span>
+    </div>
+</header>
 
-<h2>Uploaded documents</h2>
-
-@if (ViewData["KycFiles"] is string[] files && files.Length > 0)
-{
-    <ul>
-        @for (var i = 0; i < files.Length; i++)
+<div class="portal-columns">
+    <section class="portal-panel">
+        <h2>KYC documents</h2>
+        @if (files.Length == 0)
         {
-            <li>
-                <a asp-action="DownloadKyc"
-                   asp-route-id="@Model.Id"
-                   asp-route-fileName="@files[i]">
-                    Download document @(i + 1)
-                </a>
-            </li>
+            <p class="alert alert-warning mb-0">The customer hasn’t uploaded a document yet.</p>
         }
-    </ul>
-}
-else
-{
-    <p>The customer has not uploaded a document yet.</p>
-}
+        else
+        {
+            <ul class="portal-list">
+                @for (var i = 0; i < files.Length; i++)
+                {
+                    var documentNumber = (i + 1).ToString("D2");
+                    <li class="portal-list-row">
+                        <div>
+                            <span class="fw-semibold">KYC document @documentNumber</span>
+                            <div class="small text-secondary">PNG image</div>
+                        </div>
+                        <a class="btn btn-sm btn-outline-primary" asp-action="DownloadKyc"
+                           asp-route-id="@Model.Id" asp-route-fileName="@files[i]"
+                           aria-label="Download PNG for KYC document @documentNumber">
+                            Download PNG
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
 
-<a asp-action="Index">Back to review queue</a>
+    <section class="portal-panel">
+        <h2>Application decision</h2>
+        <p class="text-secondary">The customer will receive a notification after you decide.</p>
+        <form asp-action="Decide" asp-route-id="@Model.Id" method="post" class="d-flex flex-wrap gap-2">
+            <button type="submit" name="decision" value="Approved" class="btn btn-success">Approve</button>
+            <button type="submit" name="decision" value="Rejected" class="btn btn-outline-danger">Reject</button>
+        </form>
+    </section>
+</div>

@@ -1,8 +1,87 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Home";
+    var isCustomer = User.IsInRole("Customer");
+    var isAdmin = User.IsInRole("Admin");
+    var isAgent = User.IsInRole("Agent");
+    var isSignedIn = User.Identity?.IsAuthenticated == true;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="portal-hero" aria-labelledby="portal-heading">
+    <div class="portal-hero-content">
+        @if (isCustomer)
+        {
+            <h1 id="portal-heading">Your banking dashboard</h1>
+            <p>Apply for a product, track your progress, and get help with your application.</p>
+            <a class="btn portal-hero-button" asp-controller="Applications" asp-action="Index">View applications</a>
+        }
+        else if (isAdmin)
+        {
+            <h1 id="portal-heading">Application review</h1>
+            <p>Check submitted documents, record application decisions, and follow up on support requests.</p>
+            <a class="btn portal-hero-button" asp-controller="AdminApplications" asp-action="Index">Review applications</a>
+        }
+        else if (isAgent)
+        {
+            <h1 id="portal-heading">Support dashboard</h1>
+            <p>Review customer tickets, update response estimates, and prepare replies.</p>
+            <a class="btn portal-hero-button" asp-controller="StaffSupport" asp-action="Index">Open support queue</a>
+        }
+        else if (isSignedIn)
+        {
+            <h1 id="portal-heading">Your account is signed in</h1>
+            <p>Demo pages become available after your account is assigned a role.</p>
+        }
+        else
+        {
+            <h1 id="portal-heading">Apply and track your progress</h1>
+            <p>Submit a demo banking application, upload sample documents, and follow each step from review to decision.</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn portal-hero-button" asp-area="Identity" asp-page="/Account/Register">Create a demo account</a>
+                <a class="btn btn-outline-light" asp-area="Identity" asp-page="/Account/Login">Sign in</a>
+            </div>
+        }
+    </div>
+    <div class="portal-hero-art" aria-hidden="true">
+        <span class="portal-hero-orbit"></span>
+        <span class="portal-hero-shape"></span>
+    </div>
+</section>
+
+@if (isCustomer)
+{
+    <div class="portal-home-links">
+        <a class="portal-home-link" asp-controller="Profile" asp-action="Index">
+            <span><strong>My profile</strong><small>Update your name and city.</small></span>
+            <span class="portal-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="portal-home-link" asp-controller="Support" asp-action="Index">
+            <span><strong>Customer support</strong><small>Open a ticket or read a reply.</small></span>
+            <span class="portal-arrow" aria-hidden="true">→</span>
+        </a>
+    </div>
+}
+else if (isAdmin)
+{
+    <div class="portal-home-links">
+        <a class="portal-home-link" asp-controller="StaffSupport" asp-action="Index">
+            <span><strong>Support queue</strong><small>Review customer tickets and send replies.</small></span>
+            <span class="portal-arrow" aria-hidden="true">→</span>
+        </a>
+    </div>
+}
+else if (!isSignedIn)
+{
+    <section aria-labelledby="products-heading" class="portal-products">
+        <h2 id="products-heading">Available products</h2>
+        <div class="portal-home-links">
+            <article class="portal-product">
+                <h3>Savings account</h3>
+                <p>Submit a savings application with a sample KYC document.</p>
+            </article>
+            <article class="portal-product">
+                <h3>Credit card</h3>
+                <p>Submit a card application and see the decision in your dashboard.</p>
+            </article>
+        </div>
+    </section>
+}

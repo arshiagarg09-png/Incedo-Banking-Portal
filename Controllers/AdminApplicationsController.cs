@@ -92,7 +92,7 @@ public async Task<IActionResult> DownloadKyc(int id, string? fileName)
         return NotFound();
     }
 
-    return File(bytes, "application/octet-stream", "kyc-document.png");
+    return File(bytes, "application/octet-stream", $"application-{id}-kyc-document.png");
 }
 
 }

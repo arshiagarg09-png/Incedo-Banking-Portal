@@ -1,51 +1,68 @@
 @model List<WmBankingPortal.Models.SupportTicket>
+@{
+    ViewData["Title"] = "Customer Support";
+    var replies = ViewData["TicketReplies"] as List<WmBankingPortal.Models.TicketReply> ?? new();
+}
 
-<h1>Customer support</h1>
+<header class="portal-page-heading">
+    <h1>Customer support</h1>
+    <p>Open a request for help or follow up on an existing ticket.</p>
+</header>
 
 @if (TempData["TicketError"] is string error)
 {
     <p class="alert alert-danger" role="alert">@error</p>
 }
 
-<form asp-action="Create" method="post">
-    <label for="subject" class="form-label">Subject</label>
-    <input id="subject" name="subject" class="form-control mb-3"
-           required maxlength="100" />
+<div class="portal-columns portal-columns-narrow">
+    <section class="portal-panel">
+        <h2>Open a ticket</h2>
+        <form asp-action="Create" method="post">
+            <label for="subject" class="form-label">Subject</label>
+            <input id="subject" name="subject" class="form-control mb-3" required maxlength="100" />
 
-    <label for="message" class="form-label">What do you need help with?</label>
-    <textarea id="message" name="message" class="form-control mb-3"
-              required maxlength="2000"></textarea>
+            <label for="message" class="form-label">What do you need help with?</label>
+            <textarea id="message" name="message" class="form-control" rows="4"
+                      required maxlength="2000" aria-describedby="ticket-help"></textarea>
+            <p id="ticket-help" class="form-text mb-3">Use your application number if relevant. Keep passwords and documents out of your message.</p>
 
-    <button type="submit" class="btn btn-primary">Open ticket</button>
-</form>
+            <button type="submit" class="btn btn-primary w-100">Open ticket</button>
+        </form>
+    </section>
 
-<h2 class="mt-4">Your tickets</h2>
+    <section class="portal-ticket-list">
+        <h2>Your tickets</h2>
+        @if (Model.Count == 0)
+        {
+            <p class="portal-panel text-secondary">You have no support tickets yet.</p>
+        }
+        @foreach (var ticket in Model)
+        {
+            <article class="portal-panel">
+                <div class="portal-heading-status">
+                    <div>
+                        <p class="portal-reference">Ticket #@ticket.Id</p>
+                        <h3 class="text-break">@ticket.Subject</h3>
+                    </div>
+                    <span class="portal-status" data-status="@ticket.Status">@ticket.Status</span>
+                </div>
+                @if (ticket.Status != "Resolved")
+                {
+                    <p class="small text-secondary mt-2">Estimated response: @ticket.EstimatedResponseAtUtc.ToString("dd MMM yyyy, HH:mm") UTC</p>
+                }
+                <p class="portal-message mb-0">@ticket.Message</p>
 
-@if (Model.Count == 0)
-{
-    <p>You have no support tickets yet.</p>
-}
-
-@foreach (var ticket in Model)
-{
-    <div class="border rounded p-3 mb-3">
-        <h3 class="h5">#@ticket.Id · @ticket.Subject</h3>
-        <p>@ticket.Message</p>
-@if (ViewData["TicketReplies"] is List<WmBankingPortal.Models.TicketReply> replies)
-{
-    @foreach (var reply in replies.Where(item => item.SupportTicketId == ticket.Id))
-    {
-        <div class="border-start border-3 ps-3 mb-3">
-            <strong>Support reply</strong>
-            <p class="mb-0">@reply.Message</p>
-            <small>@reply.SentAtUtc.ToString("dd MMM yyyy, HH:mm") UTC</small>
-        </div>
-    }
-}
-
-        <p class="mb-0">
-            @ticket.Status · Estimated response
-            @ticket.EstimatedResponseAtUtc.ToString("dd MMM yyyy, HH:mm") UTC
-        </p>
-    </div>
-}
+                @foreach (var reply in replies.Where(item => item.SupportTicketId == ticket.Id))
+                {
+                    <div class="portal-reply">
+                        <div class="d-flex flex-wrap justify-content-between gap-1">
+                            <strong>Support reply</strong>
+                            <small class="text-secondary">@reply.SentAtUtc.ToString("dd MMM yyyy, HH:mm") UTC</small>
+                        </div>
+                        <p class="portal-message mb-0">@reply.Message</p>
+                    </div>
+                }
+            </article>
+        }
+    </section>
+</div>

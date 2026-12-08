@@ -1,6 +1,49 @@
-﻿@{
-    ViewData["Title"] = "Privacy Policy";
+@{
+    ViewData["Title"] = "Privacy Notice";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<header class="portal-page-heading">
+    <h1>Privacy notice</h1>
+    <p>How the Incedo Banking Portal assessment demo handles information.</p>
+</header>
+
+<div class="portal-privacy">
+    <p class="alert alert-info">
+        Use fictional account details and sample PNGs only. Do not enter real bank details,
+        government ID numbers, or identity documents.
+    </p>
+
+    <section class="portal-panel">
+        <h2>Information used by the demo</h2>
+        <p>
+            The portal stores account details, profile fields, application records, sample KYC uploads,
+            and support conversations so you can complete and track those workflows.
+            ASP.NET Core Identity stores password hashes and uses cookies to keep you signed in.
+        </p>
+
+        <h2>Access to your records</h2>
+        <p>
+            Customers can access their own applications, documents, and support tickets.
+            Agents and admins can review support tickets. Admins can also review sample KYC documents
+            for submitted applications and record decisions.
+        </p>
+
+        <h2>Local and optional cloud storage</h2>
+        <p>
+            In Local mode, records are stored in SQLite and sample documents are saved in a private
+            folder on the computer running the portal. Ticket analysis also runs on that computer.
+        </p>
+        <p>
+            If S3 is enabled, new sample uploads are stored in the configured S3 bucket.
+            If Bedrock is enabled, analyzing a ticket sends its subject, message, and matching help
+            articles to the configured model.
+        </p>
+
+        <h2>Removing demo data</h2>
+        <p class="mb-0">
+            If you are running a local copy, stop the app before removing its SQLite database and
+            private upload folder. This removes the demo accounts, records, and uploads from that copy.
+            If you enabled S3, remove any test uploads from your bucket separately.
+        </p>
+    </section>
+</div>

@@ -1,20 +1,31 @@
 @model WmBankingPortal.Models.CustomerProfile
-
-<h1>My banking profile</h1>
-
-@if (TempData["ProfileMessage"] is string message)
-{
-    <p class="alert alert-success" role="status">@message</p>
+@{
+    ViewData["Title"] = "My Profile";
 }
 
-<form asp-action="Save" method="post">
-    <div asp-validation-summary="All" class="text-danger"></div>
+<header class="portal-page-heading">
+    <h1>My banking profile</h1>
+    <p>Update the display name and city you use in this demo.</p>
+</header>
 
-    <label asp-for="DisplayName" class="form-label">Display name</label>
-    <input asp-for="DisplayName" class="form-control mb-3" required maxlength="80" />
+<div class="portal-form-width">
+    @if (TempData["ProfileMessage"] is string message)
+    {
+        <p class="alert alert-success" role="status">@message</p>
+    }
 
-    <label asp-for="City" class="form-label"></label>
-    <input asp-for="City" class="form-control mb-3" required maxlength="80" />
+    <section class="portal-panel">
+        <h2>Profile details</h2>
+        <form asp-action="Save" method="post">
+            <div asp-validation-summary="All" class="text-danger"></div>
 
-    <button type="submit" class="btn btn-primary">Save profile</button>
-</form>
+            <label asp-for="DisplayName" class="form-label">Display name</label>
+            <input asp-for="DisplayName" class="form-control mb-3" required maxlength="80" />
+
+            <label asp-for="City" class="form-label"></label>
+            <input asp-for="City" class="form-control mb-3" required maxlength="80" />
+
+            <button type="submit" class="btn btn-primary">Save profile</button>
+        </form>
+    </section>
+</div>
