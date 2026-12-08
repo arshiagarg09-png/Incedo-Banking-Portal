@@ -3,11 +3,12 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WmBankingPortal.Data;
 using WmBankingPortal.Models;
+using WmBankingPortal.Services;
 
 namespace WmBankingPortal.Controllers;
 
 [Authorize(Roles = "Admin")]
-public class AdminApplicationsController(ApplicationDbContext db) : Controller
+public class AdminApplicationsController(ApplicationDbContext db, IKycStorage storage) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index()
@@ -56,4 +57,42 @@ await db.SaveChangesAsync();
 await transaction.CommitAsync();
         return RedirectToAction(nameof(Index));
     }
+
+[HttpGet]
+public async Task<IActionResult> Review(int id)
+{
+    var application = await db.BankingApplications.SingleOrDefaultAsync(
+        item => item.Id == id && item.Status == "Submitted");
+
+    if (application is null)
+    {
+        return NotFound();
+    }
+
+    ViewData["KycFiles"] = await storage.ListAsync(id);
+    return View(application);
+}
+
+[HttpGet]
+public async Task<IActionResult> DownloadKyc(int id, string? fileName)
+{
+    var awaitingReview = await db.BankingApplications.AnyAsync(
+        item => item.Id == id && item.Status == "Submitted");
+
+    if (!awaitingReview || fileName is null ||
+        !fileName.EndsWith(".png", StringComparison.Ordinal) ||
+        !Guid.TryParseExact(fileName[..^4], "N", out var fileId))
+    {
+        return NotFound();
+    }
+
+    var bytes = await storage.ReadAsync(id, fileId);
+    if (bytes is null)
+    {
+        return NotFound();
+    }
+
+    return File(bytes, "application/octet-stream", "kyc-document.png");
+}
+
 }

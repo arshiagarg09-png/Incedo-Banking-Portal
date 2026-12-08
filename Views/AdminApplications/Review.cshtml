@@ -1,0 +1,28 @@
+@model WmBankingPortal.Models.BankingApplication
+
+<h1>Review application #@Model.Id</h1>
+<p>@Model.Product · @Model.Status</p>
+
+<h2>Uploaded documents</h2>
+
+@if (ViewData["KycFiles"] is string[] files && files.Length > 0)
+{
+    <ul>
+        @for (var i = 0; i < files.Length; i++)
+        {
+            <li>
+                <a asp-action="DownloadKyc"
+                   asp-route-id="@Model.Id"
+                   asp-route-fileName="@files[i]">
+                    Download document @(i + 1)
+                </a>
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p>The customer has not uploaded a document yet.</p>
+}
+
+<a asp-action="Index">Back to review queue</a>

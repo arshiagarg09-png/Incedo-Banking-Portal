@@ -12,6 +12,10 @@
     <div class="border rounded p-3 mb-3">
         <h2 class="h5">#@application.Id · @application.Product</h2>
 
+<p>
+    <a asp-action="Review" asp-route-id="@application.Id">Review KYC</a>
+</p>
+
         <form asp-action="Decide" asp-route-id="@application.Id" method="post">
             <button name="decision" value="Approved" class="btn btn-success">
                 Approve

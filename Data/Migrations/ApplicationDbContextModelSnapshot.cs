@@ -239,6 +239,26 @@ namespace WmBankingPortal.Data.Migrations
                     b.ToTable("BankingApplications");
                 });
 
+            modelBuilder.Entity("WmBankingPortal.Models.CustomerProfile", b =>
+                {
+                    b.Property<string>("CustomerId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("CustomerId");
+
+                    b.ToTable("CustomerProfiles");
+                });
+
             modelBuilder.Entity("WmBankingPortal.Models.DecisionNotification", b =>
                 {
                     b.Property<int>("Id")
