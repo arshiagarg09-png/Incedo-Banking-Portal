@@ -1,0 +1,39 @@
+@model WmBankingPortal.Models.BankingApplication
+
+<h1>Application #@Model.Id</h1>
+<p>Product: @Model.Product</p>
+<p>Status: @Model.Status</p>
+
+<h2 class="mt-4">Upload a KYC document</h2>
+
+@if (TempData["UploadMessage"] is string message)
+{
+    <p class="alert alert-info">@message</p>
+}
+
+<form asp-action="UploadKyc" asp-route-id="@Model.Id"
+      method="post" enctype="multipart/form-data">
+    <label for="document" class="form-label">Demo PNG file, up to 5 MB</label>
+    <input id="document" name="document" type="file"
+           accept=".png" class="form-control mb-3" required />
+    <button type="submit" class="btn btn-primary">Upload document</button>
+</form>
+
+@if (ViewData["KycFiles"] is string[] files && files.Length > 0)
+{
+    <h2 class="mt-4">Uploaded documents</h2>
+    <ul>
+        @for (var i = 0; i < files.Length; i++)
+        {
+            <li>
+                <a asp-action="DownloadKyc"
+                   asp-route-id="@Model.Id"
+                   asp-route-fileName="@files[i]">
+                    Download document @(i + 1)
+                </a>
+            </li>
+        }
+    </ul>
+}
+
+<a asp-action="Index">Back to your applications</a>

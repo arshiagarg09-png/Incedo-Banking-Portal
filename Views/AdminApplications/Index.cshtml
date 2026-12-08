@@ -1,0 +1,24 @@
+@model List<WmBankingPortal.Models.BankingApplication>
+
+<h1>Applications awaiting review</h1>
+
+@if (Model.Count == 0)
+{
+    <p>There are no submitted applications to review.</p>
+}
+
+@foreach (var application in Model)
+{
+    <div class="border rounded p-3 mb-3">
+        <h2 class="h5">#@application.Id · @application.Product</h2>
+
+        <form asp-action="Decide" asp-route-id="@application.Id" method="post">
+            <button name="decision" value="Approved" class="btn btn-success">
+                Approve
+            </button>
+            <button name="decision" value="Rejected" class="btn btn-outline-danger">
+                Reject
+            </button>
+        </form>
+    </div>
+}

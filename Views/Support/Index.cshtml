@@ -1,0 +1,51 @@
+@model List<WmBankingPortal.Models.SupportTicket>
+
+<h1>Customer support</h1>
+
+@if (TempData["TicketError"] is string error)
+{
+    <p class="alert alert-danger" role="alert">@error</p>
+}
+
+<form asp-action="Create" method="post">
+    <label for="subject" class="form-label">Subject</label>
+    <input id="subject" name="subject" class="form-control mb-3"
+           required maxlength="100" />
+
+    <label for="message" class="form-label">What do you need help with?</label>
+    <textarea id="message" name="message" class="form-control mb-3"
+              required maxlength="2000"></textarea>
+
+    <button type="submit" class="btn btn-primary">Open ticket</button>
+</form>
+
+<h2 class="mt-4">Your tickets</h2>
+
+@if (Model.Count == 0)
+{
+    <p>You have no support tickets yet.</p>
+}
+
+@foreach (var ticket in Model)
+{
+    <div class="border rounded p-3 mb-3">
+        <h3 class="h5">#@ticket.Id · @ticket.Subject</h3>
+        <p>@ticket.Message</p>
+@if (ViewData["TicketReplies"] is List<WmBankingPortal.Models.TicketReply> replies)
+{
+    @foreach (var reply in replies.Where(item => item.SupportTicketId == ticket.Id))
+    {
+        <div class="border-start border-3 ps-3 mb-3">
+            <strong>Support reply</strong>
+            <p class="mb-0">@reply.Message</p>
+            <small>@reply.SentAtUtc.ToString("dd MMM yyyy, HH:mm") UTC</small>
+        </div>
+    }
+}
+
+        <p class="mb-0">
+            @ticket.Status · Estimated response
+            @ticket.EstimatedResponseAtUtc.ToString("dd MMM yyyy, HH:mm") UTC
+        </p>
+    </div>
+}
