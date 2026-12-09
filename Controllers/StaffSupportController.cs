@@ -72,6 +72,8 @@ public async Task<IActionResult> Reply(int id, string? message)
 public async Task<IActionResult> Analyze(
     int id,
     [FromServices] BedrockTicketAssistant bedrock,
+    [FromServices] RagAssistant rag,
+    [FromServices] ILogger<StaffSupportController> logger,
     [FromServices] IConfiguration configuration,
     CancellationToken cancellationToken)
 {
@@ -112,24 +114,49 @@ public async Task<IActionResult> Analyze(
     ViewData["Articles"] = articles;
 ViewData["AssistantProvider"] = "Local rules";
 
-if (configuration["Assistant:Provider"] == "Bedrock")
+if (configuration["Assistant:Provider"] == "Rag")
 {
     using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-    timeout.CancelAfter(TimeSpan.FromSeconds(20));
+    timeout.CancelAfter(TimeSpan.FromMinutes(3));
+    try
+    {
+        var result = await rag.AnalyzeAsync(ticket.Subject, ticket.Message, timeout.Token);
+        ViewData["Summary"] = result.Analysis.Summary;
+        ViewData["Sentiment"] = result.Analysis.Sentiment;
+        ViewData["Draft"] = result.Analysis.SuggestedResponse;
+        ViewData["NextAction"] = result.Analysis.NextAction;
+        ViewData["Articles"] = null;
+        ViewData["RagSources"] = result.Sources;
+        ViewData["AssistantProvider"] = "Local RAG · Ollama + Qdrant (cosine similarity)";
+    }
+    catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+    {
+        logger.LogWarning("Local RAG unavailable: {ErrorType}", ex.GetType().Name);
+        ViewData["AssistantProvider"] = "Local rules — RAG unavailable";
+    }
+}
+else if (configuration["Assistant:Provider"] == "Bedrock")
+{
+    using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+    timeout.CancelAfter(TimeSpan.FromMinutes(3));
 
     try
     {
+        var sources = await rag.RetrieveAsync(ticket.Subject, ticket.Message, timeout.Token);
         var result = await bedrock.AnalyzeAsync(
-            ticket.Subject, ticket.Message, articles, timeout.Token);
+            ticket.Subject, ticket.Message, sources, timeout.Token);
 
         ViewData["Summary"] = result.Summary;
         ViewData["Sentiment"] = result.Sentiment;
         ViewData["Draft"] = result.SuggestedResponse;
         ViewData["NextAction"] = result.NextAction;
-        ViewData["AssistantProvider"] = "Amazon Bedrock";
+        ViewData["Articles"] = null;
+        ViewData["RagSources"] = sources;
+        ViewData["AssistantProvider"] = "Amazon Bedrock + Qdrant (cosine similarity)";
     }
-    catch (Exception) when (!cancellationToken.IsCancellationRequested)
+    catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
     {
+        logger.LogWarning("Bedrock RAG unavailable: {ErrorType}", ex.GetType().Name);
         ViewData["AssistantProvider"] = "Local rules — Bedrock unavailable";
     }
 }

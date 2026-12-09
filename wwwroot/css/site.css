@@ -422,3 +422,40 @@ h1, h2, h3 {
 .portal-privacy h2:not(:first-child) {
     margin-top: 1.35rem;
 }
+
+.portal-header {
+    border-top: .25rem solid var(--portal-orange);
+    border-bottom: 1px solid var(--portal-border);
+    background: var(--portal-surface);
+}
+
+.portal-nav {
+    min-height: 4.5rem;
+    padding-block: .65rem;
+}
+
+.navbar-brand {
+    display: inline-flex;
+    align-items: center;
+    margin-right: 1.35rem;
+    white-space: normal;
+    color: var(--portal-ink);
+    font-size: 1rem;
+    font-weight: 750;
+    line-height: 1.15;
+}
+
+.portal-footer {
+    border-top: 1px solid var(--portal-border);
+    background: var(--portal-surface);
+    color: var(--portal-muted);
+    padding-block: 1rem;
+    font-size: .9rem;
+}
+
+@media (max-width: 420px) {
+    .navbar-brand {
+        max-width: calc(100% - 4rem);
+        margin-right: 0;
+    }
+}

@@ -4,6 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <DefaultItemExcludes>$(DefaultItemExcludes);LocalRagRuntime/**</DefaultItemExcludes>
     <UserSecretsId>aspnet-WmBankingPortal-15892d58-48c4-45cf-b408-5558c5bf8dcc</UserSecretsId>
   </PropertyGroup>
 
@@ -14,6 +15,8 @@
   <ItemGroup>
     <PackageReference Include="AWSSDK.BedrockRuntime" Version="4.1.1.1" />
     <PackageReference Include="AWSSDK.S3" Version="4.1.4" />
+    <PackageReference Include="AWSSDK.Signin" Version="4.1.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" />
     <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="10.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.0" />

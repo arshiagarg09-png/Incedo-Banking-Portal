@@ -21,6 +21,26 @@
             <dt>Recommended next action</dt>
             <dd class="portal-message">@ViewData["NextAction"]</dd>
         </dl>
+        @if (ViewData["RagSources"] is IReadOnlyList<WmBankingPortal.Services.RagSource> sources)
+        {
+            <h3 class="h6 mt-3">Retrieved knowledge chunks</h3>
+            @if (sources.Count == 0)
+            {
+                <p class="small text-secondary">No chunks met the similarity threshold.</p>
+            }
+            else
+            {
+                @foreach (var source in sources)
+                {
+                    <details class="border-top py-2">
+                        <summary class="fw-semibold">@source.Id · @source.Title
+                            <span class="badge text-bg-light">Cosine @source.Score.ToString("0.000")</span>
+                        </summary>
+                        <p class="small mb-0 mt-2">@source.Text</p>
+                    </details>
+                }
+            }
+        }
         @if (ViewData["Articles"] is IReadOnlyList<WmBankingPortal.Services.HelpArticle> articles
             && articles.Count > 0)
         {
